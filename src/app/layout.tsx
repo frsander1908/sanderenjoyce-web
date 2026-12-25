@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Sander en Joyce",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="nl" className="h-full antialiased">
+      <body className="min-h-full bg-white text-neutral-900">{children}</body>
+    </html>
+  );
+}
