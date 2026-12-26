@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { apiSave } from "@/lib/api";
+import { apiWrite } from "@/lib/api";
 
 /** The message above the form when it is not saved. */
 export type SaveState = { error: string } | null;
@@ -97,11 +97,30 @@ export async function saveGame(
   }
 
   revalidatePath("/", "layout");
-  redirect("/games");
+  redirect(id === null ? "/games" : `/games/${Number(id)}`);
+}
+
+export async function deleteConsole(id: number): Promise<SaveState> {
+  return remove("/consoles", id);
+}
+
+export async function deleteGame(id: number): Promise<SaveState> {
+  return remove("/games", id);
+}
+
+async function remove(path: "/consoles" | "/games", id: number): Promise<SaveState> {
+  const error = await apiWrite("DELETE", `V1${path}/${Number(id)}`);
+
+  if (error) {
+    return { error };
+  }
+
+  revalidatePath("/", "layout");
+  redirect(path);
 }
 
 function save(path: string, id: number | null, data: object): Promise<string | null> {
-  return id === null ? apiSave("POST", path, data) : apiSave("PATCH", `${path}/${Number(id)}`, data);
+  return id === null ? apiWrite("POST", path, data) : apiWrite("PATCH", `${path}/${Number(id)}`, data);
 }
 
 function text(form: FormData, name: string): string | null {

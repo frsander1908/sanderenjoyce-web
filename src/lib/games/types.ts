@@ -39,6 +39,7 @@ export type Game = {
     consoles: { data: { id: number }[] };
     originalConsole: { data: { id: number } | null };
   };
+  /** The collection of this game, or the games in this collection. */
   includes: ({ type: "game" } & Game)[];
 };
 

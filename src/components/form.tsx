@@ -50,6 +50,33 @@ function FormContent({ action, children }: FormProps) {
   );
 }
 
+/** Asks first, then deletes with a server action. */
+export function DeleteButton({ name, action }: { name: string; action: () => Promise<SaveState> }) {
+  const [state, remove, pending] = useActionState(action, null);
+
+  return (
+    <div className="mt-6 border-t border-[#ddd] pt-4">
+      {state && !pending && (
+        <p role="alert" className="mb-2 text-[red]">
+          {state.error}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => {
+          if (confirm(`"${name}" verwijderen? Dit kun je niet ongedaan maken.`)) {
+            startTransition(remove);
+          }
+        }}
+        className="cursor-pointer text-[red] hover:underline disabled:opacity-65"
+      >
+        {pending ? "Verwijderen…" : "Verwijderen"}
+      </button>
+    </div>
+  );
+}
+
 /** A label above a field. */
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -69,10 +96,14 @@ export function Textarea(props: React.ComponentProps<"textarea">) {
 }
 
 /** A select field that can also be left empty. */
-export function Select({ options, ...props }: React.ComponentProps<"select"> & { options: Option[] }) {
+export function Select({
+  options,
+  empty = "-",
+  ...props
+}: React.ComponentProps<"select"> & { options: Option[]; empty?: string }) {
   return (
     <select {...props} className={`${inputClass} h-10 md:h-[34px]`}>
-      <option value="">-</option>
+      <option value="">{empty}</option>
       {options.map(({ value, label }) => (
         <option key={value} value={value}>
           {label}

@@ -43,16 +43,16 @@ export async function apiGet<T>(path: string): Promise<T> {
 }
 
 /**
- * Saves something in the API. Gives null when it is saved, otherwise the message for the form: the
- * visitor stays on the page (also when logged out), so nothing that was filled in is lost.
+ * Saves or deletes something in the API. Gives null when that worked, otherwise the message for the
+ * form: the visitor stays on the page (also when logged out), so nothing that was filled in is lost.
  */
-export async function apiSave(
-  method: "POST" | "PATCH",
+export async function apiWrite(
+  method: "POST" | "PATCH" | "DELETE",
   path: string,
-  data: object,
+  data?: object,
 ): Promise<string | null> {
   try {
-    const response = await apiFetch(path, { method, body: JSON.stringify({ data }) });
+    const response = await apiFetch(path, { method, body: data && JSON.stringify({ data }) });
 
     if (response.ok) {
       return null;
@@ -60,11 +60,13 @@ export async function apiSave(
 
     switch (response.status) {
       case 401:
-        return "Je bent uitgelogd. Log in een ander tabblad opnieuw in en sla dan nog een keer op.";
+        return "Je bent uitgelogd. Log in een ander tabblad opnieuw in en probeer het dan nog een keer.";
       case 403:
         return "Alleen beheerders kunnen dit wijzigen.";
       case 404:
         return "Dit bestaat niet meer.";
+      case 409:
+        return "Verwijderen kan niet: er horen nog games bij.";
       case 422: {
         const { errors } = (await response.json()) as { errors: { message: string }[] };
 
@@ -77,7 +79,9 @@ export async function apiSave(
     console.error(`API: ${method} ${path} failed`, error);
   }
 
-  return "Opslaan lukt nu niet, probeer het later opnieuw.";
+  return method === "DELETE"
+    ? "Verwijderen lukt nu niet, probeer het later opnieuw."
+    : "Opslaan lukt nu niet, probeer het later opnieuw.";
 }
 
 async function apiFetch(path: string, init?: RequestInit): Promise<Response> {

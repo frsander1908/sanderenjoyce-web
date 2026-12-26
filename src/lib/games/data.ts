@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { apiGet } from "@/lib/api";
+import type { GameFilters } from "./filters";
 import { label } from "./labels";
 import type { Console, Game, GameOptions } from "./types";
 
@@ -18,9 +19,29 @@ export async function getGames(): Promise<Game[]> {
   return (await apiGet<Item<Game[]>>("V1/games?perPage=all&sort=title")).data;
 }
 
-/** A game, with the games in it when it is a collection. */
+/** The games that match the filters of the list, each with its collection. */
+export async function findGames(filters: GameFilters): Promise<Game[]> {
+  const { title, sort, ...rest } = filters;
+  const query = new URLSearchParams({
+    perPage: "all",
+    include: "collection",
+    sort: sort ? `${sort},title` : "title",
+  });
+
+  if (title) {
+    query.set("filter[title]", `*${title}*`);
+  }
+
+  for (const [name, value] of Object.entries(rest)) {
+    query.set(`filter[${name}]`, value);
+  }
+
+  return (await apiGet<Item<Game[]>>(`V1/games?${query}`)).data;
+}
+
+/** A game with its collection, or with the games in it when it is a collection. */
 export async function getGame(id: string): Promise<Game> {
-  return (await apiGet<Item<Game>>(`V1/games/${idFromUrl(id)}?include=games`)).data;
+  return (await apiGet<Item<Game>>(`V1/games/${idFromUrl(id)}?include=collection,games`)).data;
 }
 
 /** The API's own lists, so a new value there needs no change here. */
