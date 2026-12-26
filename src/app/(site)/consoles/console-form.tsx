@@ -40,6 +40,15 @@ export function ConsoleForm({ item }: { item?: Console }) {
           />
         </Field>
       </div>
+      <Field label="PriceCharting-link">
+        <Input
+          name="priceUrl"
+          type="url"
+          maxLength={255}
+          placeholder="https://www.pricecharting.com/…"
+          defaultValue={values?.priceUrl ?? ""}
+        />
+      </Field>
     </Form>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Heading, Page, TextLink } from "@/components/page";
+import { ExternalLink, Heading, Page, TextLink } from "@/components/page";
 import { getConsoles, getGame } from "@/lib/games/data";
 import { dateText } from "@/lib/games/dates";
 import { label } from "@/lib/games/labels";
@@ -41,6 +41,7 @@ async function GameDetail({ params }: Pick<Props, "params">) {
     ["Gekocht op", values.boughtAt && dateText(values.boughtAt)],
     ["Begonnen op", values.startedAt && dateText(values.startedAt)],
     ["Uitgespeeld op", values.finishedAt && dateText(values.finishedAt)],
+    ["Prijs", values.priceUrl && <ExternalLink href={values.priceUrl}>Bekijk prijs</ExternalLink>],
     ["Soort", list(values.types)],
     ["Tijdperk", values.era && label(values.era)],
     [
