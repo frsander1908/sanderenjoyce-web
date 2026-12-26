@@ -1,6 +1,6 @@
 # sanderenjoyce-web
 
-The Next.js site for `www.sanderenjoyce.nl`. It will replace the legacy PHP site page by page (SAN-85). It is not deployed yet.
+The Next.js site for `www.sanderenjoyce.nl`. It will replace the legacy PHP site page by page (SAN-85). It will first run on the test subdomain `web.sanderenjoyce.nl` (SAN-124): see `docs/deploy.md`.
 
 ## Run it
 
