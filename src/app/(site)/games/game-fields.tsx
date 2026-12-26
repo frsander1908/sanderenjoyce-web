@@ -32,7 +32,7 @@ export function GameFields(props: Props) {
 function Fields({ item, options, consoles, collections }: Props) {
   const values = item?.attributes;
   const links = item?.relationships;
-  const gamesInside = item?.includes.filter(({ type }) => type === "game") ?? [];
+  const gamesInside = links?.collection.data ? [] : (item?.includes ?? []);
   const [collection, setCollection] = useState(String(links?.collection.data?.id ?? ""));
 
   const date = (label: string, name: "boughtAt" | "startedAt" | "finishedAt") => (

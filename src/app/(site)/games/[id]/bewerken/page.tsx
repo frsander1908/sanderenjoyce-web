@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { DeleteButton } from "@/components/form";
 import { Page } from "@/components/page";
+import { deleteGame } from "@/lib/games/actions";
 import { getGame } from "@/lib/games/data";
 import { GameForm } from "../../game-form";
 
@@ -16,5 +18,12 @@ export default function EditGamePage({ params }: Props) {
 }
 
 async function EditGame({ params }: Pick<Props, "params">) {
-  return <GameForm item={await getGame((await params).id)} />;
+  const item = await getGame((await params).id);
+
+  return (
+    <>
+      <GameForm item={item} />
+      <DeleteButton name={item.attributes.title} action={deleteGame.bind(null, item.id)} />
+    </>
+  );
 }

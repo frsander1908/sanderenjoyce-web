@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { DeleteButton } from "@/components/form";
 import { Page } from "@/components/page";
+import { deleteConsole } from "@/lib/games/actions";
 import { getConsole } from "@/lib/games/data";
 import { ConsoleForm } from "../../console-form";
 
@@ -16,5 +18,12 @@ export default function EditConsolePage({ params }: Props) {
 }
 
 async function EditConsole({ params }: Pick<Props, "params">) {
-  return <ConsoleForm item={await getConsole((await params).id)} />;
+  const item = await getConsole((await params).id);
+
+  return (
+    <>
+      <ConsoleForm item={item} />
+      <DeleteButton name={item.attributes.name} action={deleteConsole.bind(null, item.id)} />
+    </>
+  );
 }
