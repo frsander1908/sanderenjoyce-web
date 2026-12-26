@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { loginUrl, PATH_HEADER, safeNextPath, SESSION_COOKIE } from "@/lib/session";
 
@@ -25,16 +25,14 @@ export async function getApiUrl(): Promise<string> {
  * the token (expired or revoked), the visitor goes to the login page and returns here afterwards.
  */
 export async function apiGet<T>(path: string): Promise<T> {
-  const url = await getApiUrl();
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-
-  const response = await fetch(`${url}/api/${path}`, {
-    headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
-    signal: AbortSignal.timeout(10_000),
-  });
+  const response = await apiFetch(path);
 
   if (response.status === 401) {
     redirect(loginUrl(safeNextPath((await headers()).get(PATH_HEADER)), true));
+  }
+
+  if (response.status === 404) {
+    notFound();
   }
 
   if (!response.ok) {
@@ -42,4 +40,57 @@ export async function apiGet<T>(path: string): Promise<T> {
   }
 
   return response.json();
+}
+
+/**
+ * Saves something in the API. Gives null when it is saved, otherwise the message for the form: the
+ * visitor stays on the page (also when logged out), so nothing that was filled in is lost.
+ */
+export async function apiSave(
+  method: "POST" | "PATCH",
+  path: string,
+  data: object,
+): Promise<string | null> {
+  try {
+    const response = await apiFetch(path, { method, body: JSON.stringify({ data }) });
+
+    if (response.ok) {
+      return null;
+    }
+
+    switch (response.status) {
+      case 401:
+        return "Je bent uitgelogd. Log in een ander tabblad opnieuw in en sla dan nog een keer op.";
+      case 403:
+        return "Alleen beheerders kunnen dit wijzigen.";
+      case 404:
+        return "Dit bestaat niet meer.";
+      case 422: {
+        const { errors } = (await response.json()) as { errors: { message: string }[] };
+
+        return `Niet opgeslagen: ${errors.map((error) => error.message).join(" ")}`;
+      }
+    }
+
+    console.error(`API: ${method} ${path} gave status ${response.status}`);
+  } catch (error) {
+    console.error(`API: ${method} ${path} failed`, error);
+  }
+
+  return "Opslaan lukt nu niet, probeer het later opnieuw.";
+}
+
+async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  const url = await getApiUrl();
+  const token = (await cookies()).get(SESSION_COOKIE)?.value ?? "";
+
+  return fetch(`${url}/api/${path}`, {
+    ...init,
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    signal: AbortSignal.timeout(10_000),
+  });
 }
