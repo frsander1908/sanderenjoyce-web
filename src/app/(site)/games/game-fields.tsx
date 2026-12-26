@@ -159,6 +159,16 @@ function Fields({ item, options, consoles, collections }: Props) {
         selected={values?.togetherWith ?? []}
       />
 
+      <Field label="PriceCharting-link">
+        <Input
+          name="priceUrl"
+          type="url"
+          maxLength={255}
+          placeholder="https://www.pricecharting.com/…"
+          defaultValue={values?.priceUrl ?? ""}
+        />
+      </Field>
+
       <Field label="Omschrijving">
         <Textarea name="description" rows={4} maxLength={16000} defaultValue={values?.description ?? ""} />
       </Field>

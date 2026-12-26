@@ -7,6 +7,7 @@ export type Console = {
     euReleaseDate: string | null;
     boughtAt: string | null;
     price: number | null;
+    priceUrl: string | null;
     isRetro: boolean;
     isOwned: boolean;
   };
@@ -31,6 +32,8 @@ export type Game = {
     preferredAddons: string[];
     score: number | null;
     interest: number | null;
+    /** The page with the price on PriceCharting. */
+    priceUrl: string | null;
     isInstalled: boolean | null;
     togetherWith: string[];
   };
