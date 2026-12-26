@@ -5,7 +5,11 @@ import { useState } from "react";
 import { logout } from "@/lib/auth";
 
 /** Temporary menu; the items of the legacy menu follow in SAN-123. */
-const items = [{ href: "/", label: "Home" }];
+const items = [
+  { href: "/", label: "Home" },
+  { href: "/games", label: "Games" },
+  { href: "/consoles", label: "Consoles" },
+];
 
 const linkClass =
   "block px-[15px] py-2.5 text-white hover:bg-petrol focus:bg-petrol focus:outline-none md:py-[15px]";
