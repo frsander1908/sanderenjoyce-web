@@ -1,0 +1,22 @@
+[Unit]
+Description=sanderenjoyce.nl (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/web.sanderenjoyce.nl/releases/current
+ExecStart=/usr/bin/node server.js
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+# Only reachable through Apache
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+Environment=API_URL=https://api.sanderenjoyce.nl
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
