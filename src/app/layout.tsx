@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+const title = "Sander, Joyce, Mila & Sem";
+
 export const metadata: Metadata = {
-  title: "Sander en Joyce",
+  title: { default: title, template: `${title} - %s` },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="nl" className="h-full antialiased">
-      <body className="min-h-full bg-white text-neutral-900">{children}</body>
+    <html lang="nl">
+      <body>{children}</body>
     </html>
   );
 }
